@@ -9,7 +9,7 @@ from wtforms import StringField, PasswordField, BooleanField
 from wtforms import DecimalField, RadioField, SelectField, TextAreaField, FileField, SubmitField
 from wtforms.validators import Regexp
 from wtforms.validators import InputRequired
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 
 import os
@@ -72,7 +72,7 @@ def create_app(test_config=None):
       if form.validate_on_submit():
           new_user = User(
           username = form.username.data,
-          password = form.password.data,
+          password = generate_password_hash(form.password.data),
           score = 0,
           currentGameScore = 0
           )
@@ -100,7 +100,7 @@ def create_app(test_config=None):
       form = RegisterForm()
       if form.validate_on_submit():
           user = db.session.execute(db.select(User).filter_by(username=form.username.data)).scalar_one_or_none()
-          if user and user.password == form.password.data:
+          if user and check_password_hash(user.password, form.password.data):
               return CreateCookiesForUser(user)
           else:
               flash('Invalid username or password.')
