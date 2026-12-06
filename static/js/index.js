@@ -162,10 +162,12 @@ function keyDown(event){
 
 function UpdateScore()
 {
+  const csrfToken = document.querySelector('input[name="csrf_token"]').value
   fetch('/updatescore', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken
     }
   })
 .then(response => {

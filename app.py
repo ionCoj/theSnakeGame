@@ -6,7 +6,8 @@ from sqlalchemy import Integer, String
 from flask_wtf import FlaskForm, CSRFProtect
 from flask_wtf.file import FileField, FileAllowed, FileRequired
 from wtforms import StringField, PasswordField, BooleanField
-from wtforms import DecimalField, RadioField, SelectField, TextAreaField, FileField
+from wtforms import DecimalField, RadioField, SelectField, TextAreaField, FileField, SubmitField
+from wtforms.validators import Regexp
 from wtforms.validators import InputRequired
 from werkzeug.security import generate_password_hash
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -25,7 +26,7 @@ class User(db.Model, UserMixin):
   currentGameScore: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 class RegisterForm(FlaskForm, UserMixin):
-  username = StringField('username', validators=[InputRequired()])
+  username = StringField('username', validators=[InputRequired(), Regexp(r'^[a-zA-Z0-9]+$', message="Usernames can only contain letters and numbers.")])
   password = PasswordField('password', validators=[InputRequired()])
 
 def create_app(test_config=None):
@@ -45,9 +46,6 @@ def create_app(test_config=None):
 
   @app.before_request
   def CheckUserLogedIn():
-    #  publicRoutes = ['register', 'login', 'static']
-    #  if 'user_id' not in request.cookies and request.endpoint not in publicRoutes:
-    #       return redirect(url_for('register'))
      print(f"Incoming request: {request.method} {request.url}")
      
   @app.after_request
@@ -63,7 +61,6 @@ def create_app(test_config=None):
   
   @app.route('/', methods=['GET', 'POST'])
   def LogInOrRegister():
-      print("why am I here")
       return redirect(url_for('register'))
   
   @app.route('/register', methods=['GET', 'POST'])
@@ -88,6 +85,11 @@ def create_app(test_config=None):
               CreateCookiesForUser(new_user)
               print(f"Registered new user: {new_user.username}")
               return redirect(url_for('playgame'))
+      if form.errors.items():
+          print("DEBUG: Errors found!", form.errors)
+          for field, errors in form.errors.items():
+             for error in errors:
+              flash(f"Error in {field}: {error}")   
               
       return render_template('signup.html', form=form)
   
@@ -105,11 +107,13 @@ def create_app(test_config=None):
   @app.route('/playgame', methods=['GET', 'POST'])
   @login_required
   def playgame():
+      form = RegisterForm()
       return render_template('index.html')
 
-  @app.route('/logout')
+  @app.route('/logout', methods=['POST'])
   @login_required  
   def logout():
+      form = RegisterForm()
       logout_user()
       flash('You have been logged out.')
       return redirect(url_for('login'))
@@ -154,6 +158,8 @@ def CreateCookiesForUser(user):
 
 login_manager = LoginManager()
 app = create_app()
+csrf = CSRFProtect()
+csrf.init_app(app)
 login_manager.init_app(app)
 login_manager.login_view = 'login'
 

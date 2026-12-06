@@ -10,7 +10,7 @@
     <h1>Log In</h1>
     <form action="{{  url_for('login')  }}" method="post">
       <div>
-        {{ form.csrf_token }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <p>{{ form.username.label  }}  {{  form.username()  }}</p>
         <p>{{  form.password.label}}  {{  form.password()  }}</p>
       </div>

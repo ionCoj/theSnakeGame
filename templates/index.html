@@ -12,7 +12,8 @@
   <h4 id="welcomeUser"> </h4>
   <canvas id="gameArena"> </canvas>
   <script src="{{ url_for('static', filename='js/index.js') }}"></script>
-  <form action="{{ url_for('logout') }}" method="get">
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="submit" id="logOut">Log Out</button>
 </form>
 </body>
