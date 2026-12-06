@@ -133,7 +133,7 @@ def create_app(test_config=None):
   @login_required
   def updatescore():
       newScore = session.get("tempScore", 0)
-      oldScore = current_user.currentGameScore
+      oldScore = current_user.score
       if newScore > oldScore:
           user = db.session.get(User, current_user.id)
           user.score = newScore
