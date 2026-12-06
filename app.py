@@ -31,7 +31,9 @@ class RegisterForm(FlaskForm, UserMixin):
 
 def create_app(test_config=None):
   app = Flask(__name__, instance_relative_config=True)
-  app.config.from_pyfile('config.py')
+  app.config.from_pyfile('config.py', silent=True)
+  if os.environ.get('SECRET_KEY'):
+      app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
  
   db.init_app(app)
   with app.app_context():
