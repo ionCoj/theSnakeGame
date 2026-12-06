@@ -34,6 +34,7 @@ def create_app(test_config=None):
   app.config.from_pyfile('config.py', silent=True)
   if os.environ.get('SECRET_KEY'):
       app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
+  app.config.setdefault('SQLALCHEMY_DATABASE_URI', 'sqlite:///database.db')
  
   db.init_app(app)
   with app.app_context():
