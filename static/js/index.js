@@ -37,13 +37,14 @@ function drawGame(){
 
 async function SendToServerPointAquired(){
   if(snakeX == foodX && snakeY == foodY){
+    const csrfToken = document.querySelector('input[name="csrf_token"]').value;
     fetch('/validatescore', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken
       }
-    })
-    .then(response => {
+    })    .then(response => {
       if(response.status === 200){
         console.log("Score updated successfully");
         score += 1;
