@@ -25,7 +25,7 @@ class User(db.Model, UserMixin):
   score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
   currentGameScore: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-class RegisterForm(FlaskForm, UserMixin):
+class RegisterForm(FlaskForm):
   username = StringField('username', validators=[InputRequired(), Regexp(r'^[a-zA-Z0-9]+$', message="Usernames can only contain letters and numbers.")])
   password = PasswordField('password', validators=[InputRequired()])
 
@@ -80,8 +80,6 @@ def create_app(test_config=None):
           userExists = db.session.execute(db.select(User).filter_by(username=form.username.data)).scalar_one_or_none()
           if userExists:
               flash('Username already exists. Please choose a different one.')  
-          elif form.password.data == "":
-              flash('Password cannot be empty.')
           else:
               db.session.add(new_user)
               db.session.commit()
