@@ -13,3 +13,24 @@ def test_duplicate_username_is_rejected(client, app):
     # Assert 2: only one user was saved
     with app.app_context():
         assert db.session.query(User).count() == 1
+
+def test_right_password_logs_in(client):
+    # Arrange: register "bob", then log out
+    client.post("/register", data = {"username" : "bob", "password": "123"})
+    client.post("/logout")
+
+    # Act: log in with the right password
+    client.post("/login", data = {"username" : "bob", "password": "123"})
+
+
+    # Assert: the game page opens
+    response = client.get("/playgame")
+    assert response.status_code == 200
+
+def test_wrong_password_is_rejected(client):
+    client.post("/register", data = {"username" : "bob", "password": "123"})
+    client.post("/logout")
+    response = client.post("/login", data = {"username" : "bob", "password": "wrong"})
+    assert 'Invalid username or password.' in response.text
+    game_response = client.get("/playgame")
+    assert game_response.status_code == 302
