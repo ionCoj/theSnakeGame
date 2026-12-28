@@ -34,3 +34,16 @@ def test_wrong_password_is_rejected(client):
     assert 'Invalid username or password.' in response.text
     game_response = client.get("/playgame")
     assert game_response.status_code == 302
+
+def test_playgame_requires_login(client):
+    response = client.get("/playgame")
+    assert response.status_code == 302
+    assert 'login' in response.location
+
+def test_logout_logs_out(client):
+    client.post("/register", data = {"username" : "bob", "password": "123"})
+    legalResponse = client.get("/playgame")
+    assert legalResponse.status_code == 200
+    client.post("/logout")
+    illegalResponse = client.get("/playgame")
+    assert illegalResponse.status_code == 302 and 'login' in illegalResponse.location
