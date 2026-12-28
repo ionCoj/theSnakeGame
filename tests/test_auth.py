@@ -42,8 +42,8 @@ def test_playgame_requires_login(client):
 
 def test_logout_logs_out(client):
     client.post("/register", data = {"username" : "bob", "password": "123"})
-    legalResponse = client.get("/playgame")
-    assert legalResponse.status_code == 200
+    legal_response = client.get("/playgame")
+    assert legal_response.status_code == 200
     client.post("/logout")
-    illegalResponse = client.get("/playgame")
-    assert illegalResponse.status_code == 302 and 'login' in illegalResponse.location
+    illegal_response = client.get("/playgame")
+    assert illegal_response.status_code == 302 and 'login' in illegal_response.location
