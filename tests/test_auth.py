@@ -47,3 +47,11 @@ def test_logout_logs_out(client):
     client.post("/logout")
     illegal_response = client.get("/playgame")
     assert illegal_response.status_code == 302 and 'login' in illegal_response.location
+
+def test_username_with_html_is_rejected(client, app):
+    response = client.post("/register", data = {"username" : "<img src=x>", "password": "123"})
+    assert "Usernames can only contain letters and numbers." in response.text
+    with app.app_context():
+            assert db.session.query(User).count() == 0
+
+    
