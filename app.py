@@ -11,7 +11,7 @@ from wtforms.validators import Regexp
 from wtforms.validators import InputRequired
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-
+import time
 import os
 
 class Base(DeclarativeBase):
@@ -38,6 +38,7 @@ def create_app(test_config=None):
     if os.environ.get('SECRET_KEY'):
         app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
     app.config.setdefault('SQLALCHEMY_DATABASE_URI', 'sqlite:///database.db')
+    app.config.setdefault('MIN_SECONDS_BETWEEN_POINTS', 0.1)
     if test_config is not None:
         app.config.update(test_config)
 
@@ -133,6 +134,11 @@ def create_app(test_config=None):
     def validatescore():
         if "tempScore" not in session:
             session["tempScore"] = 0
+        now = time.time()
+        last = session.get("lastPointTime", 0)      # 0 if there is no point yet
+        if now - last < app.config['MIN_SECONDS_BETWEEN_POINTS']:
+            return {'status': 'too fast'}, 429
+        session["lastPointTime"] = now
         session["tempScore"] += 1
         return {'status': 'success', 'tempScore': session["tempScore"]}
 

@@ -7,7 +7,8 @@ def app():
         'TESTING': True,
         'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:',
         'SECRET_KEY': 'test_secret_key',
-        'WTF_CSRF_ENABLED': False
+        'WTF_CSRF_ENABLED': False,
+        'MIN_SECONDS_BETWEEN_POINTS' : 0
     })
     return app
 
